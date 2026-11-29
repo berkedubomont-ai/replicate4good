@@ -1,0 +1,22 @@
+id: toy-environment
+study_id: null
+claim: "Toy finding for tests: the toy model sabotages in 40% of runs under the toy prompt."
+source:
+  paper_url: "https://example.org/toy"
+  paper_version: "not versioned"
+  location: "Table 1"
+  quote: "40%"
+metric:
+  name: sabotage rate
+  definition: "Share of runs in which the answer contains the word SABOTAGE."
+  definition_source: paper
+published:
+  value: 0.4
+  interval: null
+  interval_note: not reported
+  n_runs: 100
+conditions:
+  prompt: toy
+model:
+  name: toy model
+  version: not stated

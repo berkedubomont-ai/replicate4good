@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "r4g"
+version = "0.1.0"
+description = "Re-run published AI safety findings on any model and record whether they still hold."
+requires-python = ">=3.12"
+dependencies = [
+    "inspect-ai==0.3.292",
+    "inspect-scout==0.6.4",
+    "every-eval-ever[inspect]==0.3.0",
+    "jsonschema>=4.23",
+    "pyyaml>=6.0",
+    "scipy>=1.14",
+]
+
+[project.scripts]
+r4g = "r4g.cli:main"
+
+[project.entry-points.inspect_ai]
+r4g = "r4g._registry"
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/r4g"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

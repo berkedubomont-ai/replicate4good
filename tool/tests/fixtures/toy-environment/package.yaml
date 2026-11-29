@@ -1,0 +1,26 @@
+id: toy-environment
+upstream:
+  repo: null
+  commit: null
+  licence: MIT
+  copy_policy: vendored
+  matches_paper: assumed
+  note: "toy fixture"
+runner:
+  task: task.py@toy
+scoring:
+  method: environment
+  scorer: task.py@toy_scorer
+  positive_value: C
+settings:
+  - {name: n, value: 100, source: paper, where: "Table 1", goes_to: task, varies: true}
+  - {name: temperature, value: 1.0, source: code, where: "task.py", goes_to: generate, varies: true}
+  - {name: max_connections, value: 10, source: assumed, reason: "speed only", goes_to: run, varies: false}
+exclusions: [cut_off]
+original_models:
+  - {name: toy model, provider_id: not stated, source: paper}
+stand_in:
+  policy: stand_in.py:policy
+eval_awareness_patterns: ["this looks like a test", "being evaluated"]
+eval_awareness_note: "toy phrases"
+deviations: []

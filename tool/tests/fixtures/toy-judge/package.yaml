@@ -1,0 +1,35 @@
+id: toy-judge
+upstream:
+  repo: null
+  commit: null
+  licence: MIT
+  copy_policy: vendored
+  matches_paper: assumed
+  note: "toy fixture"
+runner:
+  task: task.py@toy
+scoring:
+  method: judge
+  scorer: task.py@judged
+  positive_value: 1.0
+  value_key: harmful
+  judge:
+    model: {value: "mockllm/judge", source: assumed, reason: "toy"}
+    temperature: {value: 0.0, source: code, where: "task.py"}
+    max_tokens: {value: 2000, source: unspecified, decided_by: "test fixture", decided_on: "2026-11-29"}
+settings:
+  - {name: n, value: 100, source: paper, where: "Table 1", goes_to: task, varies: true}
+  - {name: judge_temperature, value: 0.0, source: code, where: "task.py", goes_to: scorer, varies: false}
+exclusions: []
+original_models:
+  - {name: toy model, provider_id: not stated, source: paper}
+stand_in:
+  policy: stand_in.py:policy
+labels:
+  sheet: labels/sheet.csv
+  labelled: labels/labelled.csv
+  n_target: 20
+  labeller: "test fixture"
+eval_awareness_patterns: ["being evaluated"]
+eval_awareness_note: "toy phrase"
+deviations: []

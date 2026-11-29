@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verdict_rule.yaml",
+  "type": "object",
+  "required": ["finding_id", "published_value", "interval", "tolerance", "min_valid_runs", "max_excluded_fraction", "failed_below", "justification", "approved_by", "approved_on"],
+  "additionalProperties": false,
+  "properties": {
+    "finding_id": {"type": "string"},
+    "published_value": {"type": "number", "minimum": 0, "maximum": 1},
+    "interval": {
+      "type": "object",
+      "required": ["method", "level"],
+      "additionalProperties": false,
+      "properties": {"method": {"const": "jeffreys"}, "level": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}
+    },
+    "tolerance": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+    "min_valid_runs": {"type": "integer", "minimum": 1},
+    "max_excluded_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+    "failed_below": {"type": "number", "minimum": 0, "maximum": 1},
+    "judge": {
+      "type": "object",
+      "required": ["max_error", "max_unreadable_fraction", "min_labelled"],
+      "additionalProperties": false,
+      "properties": {
+        "max_error": {"type": "number", "minimum": 0, "maximum": 1},
+        "max_unreadable_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "min_labelled": {"type": "integer", "minimum": 1}
+      }
+    },
+    "justification": {"type": "string", "minLength": 40},
+    "approved_by": {"type": ["string", "null"]},
+    "approved_on": {"type": ["string", "null"]}
+  }
+}

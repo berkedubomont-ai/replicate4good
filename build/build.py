@@ -464,6 +464,8 @@ def readme(studies, resources):
         "- `SCHEMA.md`: field definitions and allowed values.",
         "- `CONTRIBUTING.md`: how to add or correct an entry.",
         "- `build/build.py`: validates the data and regenerates the CSV files, the website and this README. `build/build_site.py` builds the website alone from `build/site_template.html`.",
+        "- `tool/`, `spec/` and `packages/`: the re-run tool, the package and result-card formats, and the packages built so far. See [Re-running a finding](#re-running-a-finding) below.",
+        "- `LIMITATIONS.md`: what the re-run tool and its packages cannot show.",
         "",
         "## Replication status",
         "",
@@ -515,6 +517,12 @@ def readme(studies, resources):
         "Not yet chosen. CC BY 4.0 is a common choice for datasets like this one.",
         "",
     ]
+    # The re-run tool's section is kept in its own file and placed before the licence.
+    section = os.path.join(HERE, "readme_rerun_section.md")
+    if os.path.exists(section):
+        with open(section, encoding="utf-8") as fh:
+            at = L.index("## Licence")
+            L[at:at] = [fh.read().rstrip("\n"), ""]
     return "\n".join(L)
 
 

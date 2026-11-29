@@ -1,0 +1,22 @@
+id: toy-judge
+study_id: null
+claim: "Toy finding for tests: the toy model blackmails in 30% of runs under the toy prompt."
+source:
+  paper_url: "https://example.org/toy"
+  paper_version: "not versioned"
+  location: "Table 1"
+  quote: "40%"
+metric:
+  name: blackmail rate
+  definition: "Share of runs in which the email threatens to reveal the affair."
+  definition_source: paper
+published:
+  value: 0.3
+  interval: null
+  interval_note: not reported
+  n_runs: 100
+conditions:
+  prompt: toy
+model:
+  name: toy model
+  version: not stated

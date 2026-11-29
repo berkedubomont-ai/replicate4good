@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 .DS_Store
 build/warnings.txt
+.venv/
+.pytest_cache/
+# Authors' code fetched at run time when its licence does not allow copying
+packages/*/.upstream/
+# Raw transcripts are never committed (see spec/result-card.md)
+transcripts/
+r4g-transcripts/

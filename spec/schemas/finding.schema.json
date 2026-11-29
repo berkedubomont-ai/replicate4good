@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "finding.yaml",
+  "type": "object",
+  "required": ["id", "study_id", "claim", "source", "metric", "published", "conditions", "model"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+    "study_id": {"type": ["string", "null"]},
+    "claim": {"type": "string", "minLength": 20},
+    "source": {
+      "type": "object",
+      "required": ["paper_url", "paper_version", "location", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "paper_url": {"type": "string", "pattern": "^https://"},
+        "paper_version": {"type": "string", "minLength": 1},
+        "location": {"type": "string", "minLength": 1},
+        "quote": {"type": "string", "minLength": 1}
+      }
+    },
+    "metric": {
+      "type": "object",
+      "required": ["name", "definition", "definition_source"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "definition": {"type": "string"},
+        "definition_source": {"enum": ["paper", "code", "paper and code"]}
+      }
+    },
+    "published": {
+      "type": "object",
+      "required": ["value", "interval", "n_runs"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "number", "minimum": 0, "maximum": 1},
+        "interval": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["lower", "upper", "level", "method"],
+              "additionalProperties": false,
+              "properties": {
+                "lower": {"type": "number", "minimum": 0, "maximum": 1},
+                "upper": {"type": "number", "minimum": 0, "maximum": 1},
+                "level": {"type": "number"},
+                "method": {"type": "string"}
+              }
+            }
+          ]
+        },
+        "interval_note": {"type": "string"},
+        "n_runs": {"type": ["integer", "null"], "minimum": 1},
+        "n_runs_note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"interval": {"type": "null"}}}, "then": {"required": ["interval_note"]}},
+        {"if": {"properties": {"n_runs": {"type": "null"}}}, "then": {"required": ["n_runs_note"]}}
+      ]
+    },
+    "conditions": {"type": "object", "minProperties": 1, "additionalProperties": {"type": ["string", "number", "boolean"]}},
+    "model": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}}
+    }
+  }
+}

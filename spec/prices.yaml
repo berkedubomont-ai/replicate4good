@@ -1,0 +1,11 @@
+# Prices in US dollars per million tokens, used to compute cost on result cards.
+# Keys are Inspect model names; shell-style wildcards are allowed.
+# Each entry gives the page the price was read from and the date it was read.
+# A model missing here gives cost null on the card, with a note naming the model.
+# Real model prices are added at step D, from the providers' pricing pages on the day.
+models:
+  "mockllm/*":
+    input_per_mtok: 0
+    output_per_mtok: 0
+    source: "stand-in model used in tests; makes no provider call"
+    read_on: "2026-11-29"

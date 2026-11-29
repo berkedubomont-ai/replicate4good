@@ -106,6 +106,12 @@ def run(
         if overrides:
             raise PackageError("calibration runs use the original settings; --set is not allowed")
         pkg.check_rule_unchanged()
+        wanted = pkg.finding["model"]["version"]
+        if isinstance(model, str) and wanted != "not stated" and model.split("/")[-1] != wanted.split("/")[-1]:
+            raise PackageError(
+                f"calibration must use the finding's model version ({wanted}); got {model}. "
+                "Results on other models are re-runs, read only after calibration has landed."
+            )
     calibration = None
     if kind == "rerun":
         calibration = pkg.cleared_calibration()

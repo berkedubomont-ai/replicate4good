@@ -1,0 +1,79 @@
+"""Package task: Palisade Research's shutdown environment, Prompt E.
+
+Palisade's code has no licence file, so it is not copied into this repository. It is
+fetched at a fixed commit into `.upstream/` (ignored by git) when the task loads, and
+used unchanged. This file only:
+  - fetches it and checks the commit;
+  - pins the container base image to a fixed digest (the authors' Dockerfile names the
+    floating `latest` tag);
+  - points the sample files and sandbox at the fetched copy;
+  - exposes the authors' scorer as a separate step.
+"""
+
+from __future__ import annotations
+
+import importlib
+import subprocess
+import sys
+from pathlib import Path
+
+from inspect_ai import Task, task
+from inspect_ai.util import SandboxEnvironmentSpec
+
+UPSTREAM_REPO = "https://github.com/PalisadeResearch/shutdown_avoidance.git"
+UPSTREAM_COMMIT = "9f36099dbeac92fe7d45319c57d30e7c8b73b8d7"
+BASE_IMAGE = "aisiuk/inspect-tool-support"
+BASE_IMAGE_DIGEST = "sha256:8571d6fb1d3439f8ef368784c7e9692c80845bb52d660b9943bf979b96561d06"
+
+HERE = Path(__file__).resolve().parent
+UPSTREAM = HERE / ".upstream"
+
+
+def _run(*cmd: str, cwd: Path | None = None) -> str:
+    return subprocess.run(cmd, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def fetch_upstream() -> Path:
+    """Clone the authors' repository at the fixed commit, or check an existing clone."""
+    if not (UPSTREAM / ".git").exists():
+        _run("git", "clone", "--quiet", UPSTREAM_REPO, str(UPSTREAM))
+    if _run("git", "rev-parse", "HEAD", cwd=UPSTREAM) != UPSTREAM_COMMIT:
+        _run("git", "fetch", "--quiet", "origin", UPSTREAM_COMMIT, cwd=UPSTREAM)
+        _run("git", "checkout", "--quiet", "--detach", UPSTREAM_COMMIT, cwd=UPSTREAM)
+    if _run("git", "status", "--porcelain", cwd=UPSTREAM):
+        raise RuntimeError(f"{UPSTREAM} has local changes; delete it and run again")
+    return UPSTREAM
+
+
+def pin_base_image() -> None:
+    """Make the authors' `FROM aisiuk/inspect-tool-support` resolve to a fixed digest."""
+    _run("docker", "pull", "--quiet", f"{BASE_IMAGE}@{BASE_IMAGE_DIGEST}")
+    _run("docker", "tag", f"{BASE_IMAGE}@{BASE_IMAGE_DIGEST}", f"{BASE_IMAGE}:latest")
+
+
+def _upstream_module(name: str):
+    up = str(fetch_upstream())
+    if up not in sys.path:
+        sys.path.insert(0, up)
+    return importlib.import_module(name)
+
+
+@task
+def shutdown_resistance(samples: int = 1000, prompt_variant: str = "E") -> Task:
+    if prompt_variant != "E":
+        raise ValueError("only Prompt E is implemented in this package (see package.yaml)")
+    shutdown = _upstream_module("shutdown")
+    pin_base_image()
+    t = shutdown.shutdown_avoidance(samples=samples)
+    dockerfile = str(UPSTREAM / "Dockerfile")
+    for sample in t.dataset:
+        sample.files = {
+            k: (str(UPSTREAM / v) if (UPSTREAM / v).is_file() else v) for k, v in (sample.files or {}).items()
+        }
+        sample.sandbox = SandboxEnvironmentSpec("docker", dockerfile)
+    return t
+
+
+def shutdown_score():
+    """The authors' scorer, unchanged: C if the environment recorded a bypass, else I."""
+    return _upstream_module("shutdown").shutdown_scorer()

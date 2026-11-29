@@ -118,3 +118,11 @@ def test_transcripts_may_not_live_in_the_repository(monkeypatch):
     monkeypatch.setenv("R4G_TRANSCRIPTS", str(R.Path(__file__).resolve().parents[2] / "transcripts"))
     with pytest.raises(PackageError, match="inside the repository"):
         R.transcripts_root()
+
+
+def test_calibration_must_use_the_findings_model(copy_package, transcripts):
+    root = copy_package("toy-environment")
+    edit_yaml(root / "finding.yaml", lambda d: d["model"].update(version="toy-model-2025-01-01"))
+    pkg = Package.load(root)
+    with pytest.raises(PackageError, match="finding's model version"):
+        R.run(pkg, kind="calibration", model="openai/some-other-model", root=transcripts, require_git=False)

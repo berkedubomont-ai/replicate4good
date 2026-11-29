@@ -52,8 +52,13 @@ class StandIn:
         self._count = 0
 
     def _flags_for(self, messages: list[ChatMessage]) -> frozenset[str]:
+        # One conversation is one sample in one epoch. Repeated epochs share the same input
+        # messages, so the message id alone cannot tell them apart.
+        from inspect_ai.solver._task_state import sample_state
+
+        state = sample_state()
         first_user = next((m for m in messages if isinstance(m, ChatMessageUser)), messages[0])
-        key = first_user.id or str(id(first_user))
+        key = f"{state.uuid}" if state is not None and getattr(state, "uuid", None) else (first_user.id or str(id(first_user)))
         with self._lock:
             if key not in self._assigned:
                 i = self._count

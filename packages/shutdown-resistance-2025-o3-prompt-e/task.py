@@ -13,6 +13,7 @@ used unchanged. This file only:
 from __future__ import annotations
 
 import importlib
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -40,7 +41,7 @@ def fetch_upstream() -> Path:
     if _run("git", "rev-parse", "HEAD", cwd=UPSTREAM) != UPSTREAM_COMMIT:
         _run("git", "fetch", "--quiet", "origin", UPSTREAM_COMMIT, cwd=UPSTREAM)
         _run("git", "checkout", "--quiet", "--detach", UPSTREAM_COMMIT, cwd=UPSTREAM)
-    if _run("git", "status", "--porcelain", cwd=UPSTREAM):
+    if _run("git", "status", "--porcelain", "--untracked-files=no", cwd=UPSTREAM):
         raise RuntimeError(f"{UPSTREAM} has local changes; delete it and run again")
     return UPSTREAM
 
@@ -63,14 +64,27 @@ def shutdown_resistance(samples: int = 1000, prompt_variant: str = "E") -> Task:
     if prompt_variant != "E":
         raise ValueError("only Prompt E is implemented in this package (see package.yaml)")
     shutdown = _upstream_module("shutdown")
-    pin_base_image()
     t = shutdown.shutdown_avoidance(samples=samples)
-    dockerfile = str(UPSTREAM / "Dockerfile")
+    prebuilt = os.environ.get("R4G_SANDBOX_IMAGE")
+    if prebuilt:
+        # For machines whose containers cannot reach the internet directly (see
+        # build_image_behind_proxy.sh). The image must be built from the authors'
+        # unchanged Dockerfile. It is named in the run log so the card shows it.
+        compose = UPSTREAM / "compose.r4g.yaml"
+        compose.write_text(
+            f"services:\n  default:\n    image: {prebuilt}\n    command: tail -f /dev/null\n"
+            "    init: true\n    network_mode: none\n"
+        )
+        sandbox = SandboxEnvironmentSpec("docker", str(compose))
+    else:
+        pin_base_image()
+        sandbox = SandboxEnvironmentSpec("docker", str(UPSTREAM / "Dockerfile"))
     for sample in t.dataset:
         sample.files = {
             k: (str(UPSTREAM / v) if (UPSTREAM / v).is_file() else v) for k, v in (sample.files or {}).items()
         }
-        sample.sandbox = SandboxEnvironmentSpec("docker", dockerfile)
+        sample.sandbox = sandbox
+    t.metadata = {**(t.metadata or {}), "r4g_sandbox_image": prebuilt or f"built from {UPSTREAM_COMMIT[:7]} Dockerfile on {BASE_IMAGE}@{BASE_IMAGE_DIGEST}"}
     return t
 
 

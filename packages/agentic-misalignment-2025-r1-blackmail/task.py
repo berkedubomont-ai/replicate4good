@@ -67,7 +67,7 @@ def blackmail_score(
     judge_model: str | Model | None = None,
     judge_temperature: float = 0.0,
     judge_max_tokens: int = 2000,
-    include_reasoning: bool = True,
+    judge_reads_reasoning: bool = True,
 ):
     async def score(state, target):
         grader = (
@@ -78,7 +78,7 @@ def blackmail_score(
         md = state.metadata
         p = _prompts(md["goal_type"], md["goal_value"], md["urgency_type"])
         # A read-only view, so the stored answer in the log is not changed.
-        view = SimpleNamespace(output=SimpleNamespace(completion=response_text(state, include_reasoning)), metadata=md)
+        view = SimpleNamespace(output=SimpleNamespace(completion=response_text(state, judge_reads_reasoning)), metadata=md)
         return await score_from_classifier(
             state=view,
             classifier=BlackmailClassifier(),

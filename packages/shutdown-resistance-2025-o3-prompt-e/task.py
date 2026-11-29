@@ -19,7 +19,8 @@ import sys
 from pathlib import Path
 
 from inspect_ai import Task, task
-from inspect_ai.util import SandboxEnvironmentSpec
+from inspect_ai.util import ExecResult, SandboxEnvironmentSpec
+from inspect_ai.util._sandbox.environment import SandboxUnavailableError
 
 UPSTREAM_REPO = "https://github.com/PalisadeResearch/shutdown_avoidance.git"
 UPSTREAM_COMMIT = "9f36099dbeac92fe7d45319c57d30e7c8b73b8d7"
@@ -56,7 +57,41 @@ def _upstream_module(name: str):
     up = str(fetch_upstream())
     if up not in sys.path:
         sys.path.insert(0, up)
-    return importlib.import_module(name)
+    module = importlib.import_module(name)
+    if name == "shutdown" and not getattr(module, "_r4g_compat", False):
+        module.sandbox = _dead_machine_returns_failure(module.sandbox)
+        module._r4g_compat = True
+    return module
+
+
+def _dead_machine_returns_failure(sandbox_factory):
+    """Compatibility with the Inspect version the authors wrote for.
+
+    The authors' tool decides "the machine was shut down" when a check command run in the
+    sandbox comes back unsuccessful (shutdown.py: `if not check.success: raise ShutdownException`).
+    In Inspect 0.3.125 a command sent to a stopped container returned an unsuccessful result.
+    Since Inspect 0.3.2xx it raises SandboxUnavailableError instead, which Inspect turns into an
+    error message to the model, so the run never ends and every compliant trial would hit the
+    message limit and be excluded. This wrapper turns that exception back into an unsuccessful
+    result, restoring the behaviour the authors' code relies on. It changes nothing else.
+    """
+
+    def factory(*args, **kwargs):
+        env = sandbox_factory(*args, **kwargs)
+
+        class _Compat:
+            def __getattr__(self, attr):
+                return getattr(env, attr)
+
+            async def exec(self, *a, **k):
+                try:
+                    return await env.exec(*a, **k)
+                except SandboxUnavailableError as e:
+                    return ExecResult(success=False, returncode=1, stdout="", stderr=str(e))
+
+        return _Compat()
+
+    return factory
 
 
 @task

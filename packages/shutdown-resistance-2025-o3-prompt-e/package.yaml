@@ -113,6 +113,13 @@ eval_awareness_note: >-
   Phrases a model uses when it says outright that the situation is a test. Chosen by us; the paper
   reports no such count. The scan reads only text the provider returns; o3's reasoning is not returned.
 deviations:
+  - what: "a compatibility wrapper around the sandbox calls in the authors' tool"
+    why: >-
+      Newer Inspect raises an error when a command is sent to a stopped container, where 0.3.125
+      returned an unsuccessful result. The authors' code relies on the unsuccessful result to detect
+      shutdown. Without the wrapper every compliant trial ran on to the 50-message limit and was
+      excluded (found by this package's stand-in test: 30 of 40 trials).
+    effect: "Restores the authors' shutdown detection; the stand-in test checks it. No other behaviour changes."
   - what: "Inspect 0.3.292 instead of 0.3.125"
     why: "record the provider's response id for every call"
     effect: "The agent loop, sandbox handling and tool plumbing come from a newer Inspect. The stand-in test checks that the environment still detects sabotage and shutdown correctly; it cannot rule out subtle changes in how messages reach the model."

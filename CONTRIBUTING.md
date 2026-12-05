@@ -34,3 +34,7 @@ python3 build/build.py
 ```
 
 This validates the data, prints warnings (missing fields, values outside the allowed sets, suspicious links, statuses that do not match the listed replications), and regenerates the CSV files, `site/index.html` and `README.md`. Fix the warnings before submitting.
+
+## Add a replication pack
+
+A replication pack makes a study re-runnable with one command against OpenRouter, OpenAI or any OpenAI-compatible API. See `replications/README.md` for the format and the steps.

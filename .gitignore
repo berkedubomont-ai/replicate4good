@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 build/warnings.txt
+replications/runs/
+replications/studies/*/.data/
+replications/studies/*/extra/

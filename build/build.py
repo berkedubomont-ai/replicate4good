@@ -461,6 +461,7 @@ def readme(studies, resources):
         "- `docs/accelerator/index.html`: the AI Safety Replication Accelerator website, the project that keeps the repository and helps groups start re-runs, built on the same data. It is also a separate build.",
         "- `data/studies.json` and `data/studies.csv`: one record per study. Each gives the claim and the conditions it was shown under, the claim type, the models and whether they are still available, code and data links, a compute tier, difficulty, known replications and their outcomes, languages tested, what porting to another language would involve, pitfalls, and replication ideas.",
         "- `data/resources.json` and `data/resources.csv`: replication programmes, evaluation harnesses, interpretability tooling, automated replication tools, compute and model access, methodology guides, funding, research groups and courses.",
+        "- `replications/`: replication packages that add an optional realistic-machine arm to published results, re-running each scenario on a real cloud computer and then on one that looks used. Start with `replications/README.md`.",
         "- `SCHEMA.md`: field definitions and allowed values.",
         "- `CONTRIBUTING.md`: how to add or correct an entry.",
         "- `build/build.py`: validates the data and regenerates the CSV files, the website and this README. `build/build_site.py` builds the website alone from `build/site_template.html`.",
